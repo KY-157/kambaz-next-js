@@ -33,7 +33,7 @@ export default function Labs() {
             </Link>
         </li>
         <li>
-            <Link href="https://webdev-server-wnlr.onrender.com/">
+            <Link href="https://webdev-server-ch6-al1t.onrender.com/">
                 Root URL of Deployed Server on Render
             </Link>
         </li>
