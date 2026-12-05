@@ -42,7 +42,7 @@ export default function Todos() {
 
     return (
         <div id="wd-lab6-todos">
-            <h3>Todos</h3>
+            <h3>Lab 6 Todos (Mongoose CRUD)</h3>
             <button id="wd-find-all-todos" 
                 className="me-2 rounded bg-blue-600 px-3 py-1.5 text-center text-sm font-medium text-white"
                 onClick={findAll}
