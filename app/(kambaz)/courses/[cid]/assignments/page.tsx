@@ -6,28 +6,40 @@ import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
-import { useAssignmentsStore } from "@/app/(kambaz)/store/assignmentsStore";
 import { useAccountContext } from "../../../account/AccountContext";
+import { CourseAssignment, useAssignmentsStore } from "../../../store/assignmentsStore";
 
 export default function Assignments() {
     const setAssignments = useAssignmentsStore((state) => state.setAssignments);
     const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+    const addAssignment = useAssignmentsStore((state) => state.addAssignment);
+    const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
     const { cid } = useParams();
     const courseId = cid as string;
     const assignments = useAssignmentsStore((state) => state.assignments);
     const { currentUser } = useAccountContext();
     const isFaculty = currentUser?.role === "FACULTY";
-    
-    useEffect(() => {
-        const load = async () => {
-            setAssignments(await client.findAssignmentsForCourse(courseId));
-        };
-        load();
-    }, [courseId, setAssignments]);
+    const onAddAssignment = async (assignmentName: string) => {
+        const created = await client.createAssignmentForCourse(courseId, {
+            title: assignmentName,
+        });
+        addAssignment(created);
+    };
     const onDeleteAssignment = async (assignmentId: string) => {
         await client.deleteAssignment(assignmentId);
         deleteAssignment(assignmentId);
     };
+    const onUpdateAssignment = async (assignment: CourseAssignment) => {
+        const saved = await client.updateAssignment(assignment);
+        updateAssignment(saved);
+    };
+    const load = async () => {
+        setAssignments(await client.findAssignmentsForCourse(courseId));
+    };
+    useEffect(() => {
+        load();
+    }, [courseId]);
+
     return (
         <div id="wd-assignments">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

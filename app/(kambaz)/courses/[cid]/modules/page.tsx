@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import Module from "./Module";
 import Lesson from "./Lesson";
 import ModulesControls from "./ModulesControls";
-import { useModulesStore } from "../../../store/modulesStore";
+import { CourseModule, useModulesStore } from "../../../store/modulesStore";
 
 export default function Modules() {
     const { cid } = useParams();
@@ -16,22 +16,22 @@ export default function Modules() {
     const setModules = useModulesStore((state) => state.setModules);
     const addModule = useModulesStore((state) => state.addModule);
     const deleteModule = useModulesStore((state) => state.deleteModule);
-    const onUpdateModule = async (module: any) => {
+    const onUpdateModule = async (module: CourseModule) => {
         const saved = await client.updateModule(module);
         updateModule(saved);
     };
-    const onAddModule = async (name: string) => {
-        const created = await client.createModuleForCourse(courseId, { name });
+    const onAddModule = async (moduleName: string) => {
+        const created = await client.createModuleForCourse(courseId, { name: moduleName });
         addModule(created);
     };
     const onRemoveModule = async (moduleId: string) => {
         await client.deleteModule(moduleId);
         deleteModule(moduleId);
     };
+    const load = async () => {
+        setModules(await client.findModulesForCourse(courseId));
+    };
     useEffect(() => {
-        const load = async () => {
-            setModules(await client.findModulesForCourse(courseId));
-        };
         load();
     }, [courseId]);
     return (

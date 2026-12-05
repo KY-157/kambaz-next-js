@@ -4,8 +4,8 @@ import * as client from "../../client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
 import { useAccountContext } from "../../../account/AccountContext";
+import { CourseAssignment, useAssignmentsStore } from "../../../store/assignmentsStore";
 
 const inputClass =
     "block w-full rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm";
@@ -29,6 +29,14 @@ export default function AssignmentEditor() {
     const [available, setAvailable] = useState(existing?.available ?? "");
     const [until, setUntil] = useState(existing?.until ?? "");
 
+    const onAddAssignment = async (fields: Omit<CourseAssignment, "_id">) => {
+        const created = await client.createAssignmentForCourse(courseId, fields);
+        addAssignment(created);
+    };
+    const onUpdateAssignment = async (assignment: CourseAssignment) => {
+        const saved = await client.updateAssignment(assignment);
+        updateAssignment(saved);
+    };
     useEffect(() => {
         const load = async () => {
             setAssignments(await client.findAssignmentsForCourse(courseId));
@@ -62,11 +70,9 @@ export default function AssignmentEditor() {
             until,
         };
         if (isNew) {
-            const created = await client.createAssignmentForCourse(courseId, fields);
-            addAssignment(created);
+            await onAddAssignment(fields);
         } else if (existing) {
-            const saved = await client.updateAssignment({ ...existing, ...fields });
-            updateAssignment(saved);
+            await onUpdateAssignment({ ...existing, ...fields });
         }
         router.push(back);
     };
