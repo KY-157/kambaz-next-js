@@ -5,6 +5,8 @@ const COURSES_API = `${HTTP_SERVER}/api/courses`;
 const USERS_API = `${HTTP_SERVER}/api/users`;
 const MODULES_API = `${HTTP_SERVER}/api/modules`;
 const ASSIGNMENTS_API = `${HTTP_SERVER}/api/assignments`;
+const PAZZA_API = `${HTTP_SERVER}/api/pazza`;
+const PAZZA_FOLDERS_API = `${HTTP_SERVER}/api/pazza/folders`;
 export const fetchAllCourses = async () => {
     const { data } = await axios.get(COURSES_API);
     return data;
@@ -82,4 +84,67 @@ export const unenrollFromCourse = async (userId: string, courseId: string) => {
 export const findUsersForCourse = async (courseId: string) => {
     const response = await axios.get(`${COURSES_API}/${courseId}/users`);
     return response.data;
+};
+export const findPazzaPostsForCourse = async (courseId: string) => {
+    const { data } = await axiosWithCredentials.get(`${COURSES_API}/${courseId}/pazza/posts`);
+    return data;
+};
+export const createPazzaPost = async (courseId: string, post: unknown) => {
+    const { data } = await axiosWithCredentials.post(`${COURSES_API}/${courseId}/pazza/posts`, post);
+    return data;
+};
+export const recordPazzaPostView = async (postId: string) => {
+    const { data } = await axiosWithCredentials.post(`${PAZZA_API}/posts/${postId}/view`);
+    return data;
+};
+export const updatePazzaPost = async (postId: string, updates: unknown) => {
+    const { data } = await axiosWithCredentials.put(`${PAZZA_API}/posts/${postId}`, updates);
+    return data;
+};
+export const deletePazzaPost = async (postId: string) => {
+    const { data } = await axiosWithCredentials.delete(`${PAZZA_API}/posts/${postId}`);
+    return data;
+};
+export const addPazzaAnswer = async (postId: string, content: string) => {
+    const { data } = await axiosWithCredentials.post(`${PAZZA_API}/posts/${postId}/answers`, { content });
+    return data;
+};
+export const updatePazzaAnswer = async (postId: string, answerId: string, content: string) => {
+    const { data } = await axiosWithCredentials.put(`${PAZZA_API}/posts/${postId}/answers/${answerId}`, { content });
+    return data;
+};
+export const deletePazzaAnswer = async (postId: string, answerId: string) => {
+    const { data } = await axiosWithCredentials.delete(`${PAZZA_API}/posts/${postId}/answers/${answerId}`);
+    return data;
+};
+export const addPazzaFollowup = async (postId: string, text: string, parentId: string | null) => {
+    const { data } = await axiosWithCredentials.post(`${PAZZA_API}/posts/${postId}/followups`, { text, parentId });
+    return data;
+};
+export const updatePazzaFollowup = async (postId: string, followupId: string, text: string) => {
+    const { data } = await axiosWithCredentials.put(`${PAZZA_API}/posts/${postId}/followups/${followupId}`, { text });
+    return data;
+};
+export const setPazzaFollowupResolved = async (postId: string, followupId: string, resolved: boolean) => {
+    const { data } = await axiosWithCredentials.put(`${PAZZA_API}/posts/${postId}/followups/${followupId}/resolved`, { resolved });
+    return data;
+};
+export const deletePazzaFollowup = async (postId: string, followupId: string) => {
+    const { data } = await axiosWithCredentials.delete(`${PAZZA_API}/posts/${postId}/followups/${followupId}`);
+    return data;
+};
+export const findPazzaFolders = async (courseId: string) => {
+    const { data } = await axiosWithCredentials.get(`${COURSES_API}/${courseId}/pazza/folders`);
+    return data;
+};
+export const createPazzaFolder = async (courseId: string, name: string) => {
+    const { data } = await axiosWithCredentials.post(`${COURSES_API}/${courseId}/pazza/folders`, { name });
+    return data;
+};
+export const renamePazzaFolder = async (folderId: string, name: string) => {
+    const { data } = await axiosWithCredentials.put(`${PAZZA_FOLDERS_API}/${folderId}`, { name });
+    return data;
+};
+export const deletePazzaFolders = async (courseId: string, ids: string[]) => {
+    await axiosWithCredentials.post(`${COURSES_API}/${courseId}/pazza/folders/delete`, { ids });
 };
